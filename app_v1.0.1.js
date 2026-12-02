@@ -1,4 +1,4 @@
-/* itsAllaboutJESUS - app_v1.0.0.js (v1.0.0)
+/* itsAllaboutJESUS - app_v1.0.1.js (v1.0.1)
  * Hash-routed single-page app. No innerHTML anywhere: every node is built with
  * h() / textContent, so content and user notes can never inject markup.
  * State lives in localStorage under one key, validated on load, written
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var C = window.CONTENT;
   if (!C || C.version !== VERSION) {
     document.getElementById('main').textContent = 'Content failed to load or version mismatch. Please reload.';
@@ -19,7 +19,8 @@
   var MAX_NOTE = 5000;
   var lessons = [];
   C.modules.forEach(function (m) { m.lessons.forEach(function (l) { l._m = m; lessons.push(l); }); });
-  var lessonById = {};
+  // CHANGED v1.0.1: null-prototype map so ids like '__proto__'/'constructor' can't resolve (route + storage validation)
+  var lessonById = Object.create(null);
   lessons.forEach(function (l) { lessonById[l.id] = l; });
 
   function blank() { return { done: {}, notes: {}, heart: {}, theme: 'auto', fs: 'm' }; }
@@ -403,7 +404,7 @@
     switch (a) {
       case '': fn = views.home; break;
       case 'm': fn = function () { return views.module(num); }; break;
-      case 'l': fn = function () { return views.lesson(decodeURIComponent(b || '')); }; break;
+      case 'l': fn = function () { return views.lesson(safeDecode(b)); }; break; // CHANGED v1.0.1: malformed %-escapes no longer throw
       case 'iam': tab = 'iam'; fn = num ? function () { return views.iamDetail(num); } : views.iamList; break;
       case 'beat': tab = 'beat'; fn = num ? function () { return views.beatDetail(num); } : views.beatList; break;
       case 'rev': tab = 'rev'; fn = views.rev; break;
@@ -414,13 +415,13 @@
     }
     return { fn: fn, tab: tab, depth: p.length > 1 || a === 'respond' || a === 'me' };
   }
+  function safeDecode(s) { try { return decodeURIComponent(s || ''); } catch (e) { return ''; } }
   var lastHash = null;
   function render() {
     var r = route();
     var keepScroll = lastHash === location.hash;
     var y = window.scrollY;
-    var focusNote = document.activeElement && document.activeElement.id === 'note';
-    if (focusNote) return; // never rebuild while the user is typing
+    // CHANGED v1.0.1: removed the 'skip render while note is focused' guard; it froze the view on hashchange/back-button.
     var content;
     try { content = r.fn(); } catch (e) { content = [h('h1', { text: 'Something went wrong' }), h('p', { text: 'Please reload.' })]; }
     main.textContent = '';
@@ -433,8 +434,13 @@
     lastHash = location.hash;
   }
   window.addEventListener('hashchange', render);
+  // CHANGED v1.0.1: deterministic parent navigation. history.back() could exit the app (deep link / external referrer).
   backBtn.addEventListener('click', function () {
-    if (history.length > 1) history.back(); else location.hash = '#/';
+    var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
+    var l = p[0] === 'l' ? lessonById[safeDecode(p[1])] : null;
+    if (l) location.hash = '#/m/' + l._m.id;
+    else if ((p[0] === 'iam' || p[0] === 'beat') && p[1]) location.hash = '#/' + p[0];
+    else location.hash = '#/';
   });
 
   function applyPrefs() {
@@ -448,8 +454,24 @@
   applyPrefs();
   render();
 
+  // CHANGED v1.0.1: keep 'Auto' theme-color in sync with the OS, and pick up edits made in another tab.
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var onMq = function () { applyPrefs(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    var typing = document.activeElement && document.activeElement.id === 'note';
+    state = load(); applyPrefs();
+    if (!typing) render(); // never clobber a note being typed in this tab
+  });
+
   /* ---------- offline ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // CHANGED v1.0.1: tell the user when a new version has taken over (previously silent until next reload)
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController) toast('Updated. Reload for the latest version.'); });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is optional */ });
     });
