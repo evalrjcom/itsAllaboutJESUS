@@ -42,6 +42,8 @@ if (C.beatitudes.length !== 8) errs.push('expected 8 beatitudes');
 C.qa.forEach(q => { if (q.c < 0 || q.c >= C.cats.length) errs.push('bad qa cat: ' + q.q); });
 // hardening
 const app = read('app_v' + ver + '.js');
+const css = read('styles_v' + ver + '.css');
+if (/font:[^;{}]*\d(rem|px|em)\s+inherit/.test(css)) errs.push('invalid font shorthand (… inherit) in css');
 if (/\.innerHTML|insertAdjacentHTML|document\.write|eval\(/.test(app)) errs.push('unsafe DOM API in app');
 if (/\son\w+=|style=/.test(html)) errs.push('inline handler/style in index.html');
 if (errs.length) { console.error('FAIL\n - ' + errs.join('\n - ')); process.exit(1); }

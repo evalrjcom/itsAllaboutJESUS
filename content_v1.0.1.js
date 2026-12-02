@@ -1,6 +1,6 @@
-/* itsAllaboutJESUS - content_v1.0.0.js
- * All teaching content (data only, no logic). VERSION must match app_v1.0.0.js,
- * styles_v1.0.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
+/* itsAllaboutJESUS - content_v1.0.1.js
+ * All teaching content (data only, no logic). VERSION must match app_v1.0.1.js,
+ * styles_v1.0.1.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
  * Scripture quotations are from the King James Version (public domain).
  * Verses with a "t" field show text; others link out to the passage.
  */
@@ -180,7 +180,7 @@ window.CONTENT = (function () {
         { id: '4.2', title: 'The Reality of the Crucifixion',
           summary: 'Roman scourging and crucifixion were brutal and carefully carried out, which is why the “swoon theory” fails.',
           points: [
-            'Roman soldiers were experienced executioners; a death certificate was effectively their business.',
+            'Roman soldiers were experienced executioners; confirming death was part of their job.',
             'John 19:34 records a spear thrust bringing blood and water, which medical writers have discussed as consistent with death.',
             'A half-dead man could not have rolled the stone, overpowered guards and convinced disciples he had conquered death.',
             'Even skeptical historians accept that Jesus died by crucifixion.'],
@@ -441,6 +441,6 @@ window.CONTENT = (function () {
     after: 'Next: tell a trusted believer, find a Bible-teaching church, read the Gospel of John, and pray daily.'
   };
 
-  return { version: '1.0.0', modules: modules, iams: iams, beatitudes: beatitudes,
+  return { version: '1.0.1', modules: modules, iams: iams, beatitudes: beatitudes,
            revelation: revelation, cats: cats, qa: qa, respond: respond };
 })();
