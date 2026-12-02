@@ -40,7 +40,7 @@ Install on a phone: open the site, then "Add to Home Screen".
 | `tools/check.js` | Release gate (`node tools/check.js`) |
 
 ## Releasing a new version
-Rename the three versioned files, then update the version in: `sw.js` (`VERSION` and `SHELL`), `index.html` (comment and links), `content_v*.js` (`version` and header), `app_v*.js` (`VERSION` and header), `styles_v*.css` header, `manifest.webmanifest`, this README title, and `CHANGELOG.md`. Run `node tools/check.js`; it fails on any stale reference.
+`node tools/bump.js X.Y.Z` renames the versioned files, updates every in-file version reference and adds a CHANGELOG stub, then runs `tools/check.js`. Fill in the changelog, run `python3 tools/e2e.py`, and open a PR. CI runs both checks on every PR.
 
 ## Content notes
 Figures such as manuscript counts and "300+ prophecies" are commonly cited and approximate. Where scholarship is divided (minimal-facts empty tomb, Josephus's *Testimonium*, end-times timing), the app says so.
