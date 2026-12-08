@@ -1,6 +1,6 @@
-/* itsAllaboutJESUS - content_v1.0.1.js
- * All teaching content (data only, no logic). VERSION must match app_v1.0.1.js,
- * styles_v1.0.1.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
+/* itsAllaboutJESUS - content_v1.1.0.js
+ * All teaching content (data only, no logic). VERSION must match app_v1.1.0.js,
+ * styles_v1.1.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
  * Scripture quotations are from the King James Version (public domain).
  * Verses with a "t" field show text; others link out to the passage.
  */
@@ -441,6 +441,18 @@ window.CONTENT = (function () {
     after: 'Next: tell a trusted believer, find a Bible-teaching church, read the Gospel of John, and pray daily.'
   };
 
-  return { version: '1.0.1', modules: modules, iams: iams, beatitudes: beatitudes,
+  // NEW v1.1.0: short jargon-free path for someone new to faith (ids must exist; checked by tools/check.js)
+  var seeker = {
+    intro: 'New to all this? Here are five short steps in a sensible order. Take your time, and ask questions along the way.',
+    steps: [
+      { id: '2.1', why: 'Who is Jesus, and what did He claim about Himself?' },
+      { id: '1.2', why: 'Why do people need rescuing in the first place?' },
+      { id: '4.1', why: 'What did the Cross actually accomplish?' },
+      { id: '4.3', why: 'Is there good evidence that He rose from the dead?' },
+      { id: '1.4', why: 'What does it mean to start fresh with God?' }
+    ]
+  };
+
+  return { version: '1.1.0', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
            revelation: revelation, cats: cats, qa: qa, respond: respond };
 })();

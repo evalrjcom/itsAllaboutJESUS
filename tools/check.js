@@ -37,6 +37,9 @@ C.modules.forEach(m => m.lessons.forEach(l => {
   if (!l.points.length || !l.verses.length) errs.push(l.id + ' empty');
   if (l.tool && !/^#\//.test(l.tool.to)) errs.push(l.id + ' bad tool link');
 }));
+if (!C.seeker || C.seeker.steps.length < 3) errs.push('seeker path missing');
+(C.seeker ? C.seeker.steps : []).forEach(s => { if (!ids.has(s.id)) errs.push('seeker step ' + s.id + ' is not a lesson'); });
+if (!C.modules.some(m => m.lessons.some(l => l.verses.some(v => v.t)))) errs.push('no verses with text for Verse of the Day');
 if (C.iams.length !== 7) errs.push('expected 7 I AMs');
 if (C.beatitudes.length !== 8) errs.push('expected 8 beatitudes');
 C.qa.forEach(q => { if (q.c < 0 || q.c >= C.cats.length) errs.push('bad qa cat: ' + q.q); });

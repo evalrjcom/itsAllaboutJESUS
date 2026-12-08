@@ -2,7 +2,7 @@
   "name": "It's All About Jesus",
   "short_name": "Jesus",
   "description": "A six-module journey through the Law, the claims of Jesus, His cross and resurrection, the evidence, and His return.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",

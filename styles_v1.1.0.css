@@ -1,9 +1,9 @@
-/* itsAllaboutJESUS - styles_v1.0.1.css (v1.0.1) */
+/* itsAllaboutJESUS - styles_v1.1.0.css (v1.1.0) */
 :root {
   --bg: #faf7f0; --card: #ffffff; --ink: #1f2430; --muted: #5d6475;
   --accent: #1f3a5f; --gold: #b8862b; --gold-soft: #f3e7cc; --line: #e6dfcf;
   --ok: #2f7d4f; --danger: #a93a3a; --nav-h: 62px; --radius: 16px;
-  --fs: 17px; --gold-ink: #7a5614; /* CHANGED v1.0.1: AA-contrast gold for text (old gold was ~2.6:1) */
+  --fs: 17px; --gold-ink: #7a5614; /* CHANGED v1.1.0: AA-contrast gold for text (old gold was ~2.6:1) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -157,3 +157,11 @@ nav.tabs a[aria-current="page"] { color: var(--accent); }
 /* dark: dark text on the light-gold selected rating button */
 :root[data-theme="dark"] .rate button[aria-pressed="true"] { color: #10141c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rate button[aria-pressed="true"] { color: #10141c; } }
+
+/* NEW v1.1.0: memorize mode */
+.memo { line-height: 2.1; }
+button.blank { font: inherit; font-family: inherit; min-height: 32px; padding: 0 8px; margin: 0; border: 0; border-bottom: 2px solid var(--gold-ink); background: var(--card); color: var(--muted); border-radius: 6px; cursor: pointer; letter-spacing: .08em; }
+button.blank:active { background: var(--gold-soft); }
+
+/* FIX v1.1.0: programmatic focus on <main> (for screen readers) drew a gold ring; :focus-visible out-ranked "main { outline: none }" */
+main:focus, main:focus-visible { outline: none; }
