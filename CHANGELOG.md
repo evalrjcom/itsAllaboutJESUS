@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+- New: Verse of the Day with a reading streak (local-date based, validated storage).
+- New: Memorize Scripture mode: 3 difficulty levels, tap-to-reveal blanks, "I know this" tracking.
+- New: Seeker path: a five-step, jargon-free route for newcomers.
+- New: Share button on every lesson (native share sheet, clipboard fallback).
+- Settings page shows streak and memorized count; reset clears them too.
+- Fix: stray gold focus ring around the page after navigation (present since 1.0.0).
+- Tooling: check.js validates the seeker path and that Verse of the Day has verses.
+
 ## 1.0.1
 - Fix: view froze when route changed while a note box had focus (render guard removed).
 - Fix: `#/l/__proto__`-style ids resolved to Object.prototype; lookup map is now null-prototype.

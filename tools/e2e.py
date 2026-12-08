@@ -23,6 +23,20 @@ try:
         pg.goto(B); pg.reload(); pg.wait_for_selector('.hero'); eq('corrupt storage', '1 of 25' in pg.inner_text('.hero'), True)
         for r in ['#/', '#/m/3', '#/l/4.3', '#/iam', '#/iam/7', '#/beat', '#/beat/8', '#/rev', '#/ask', '#/respond', '#/me']:
             pg.goto(B + r); pg.wait_for_selector('main h1')
+        # v1.1.0: streak logic across day boundaries (dates computed in the browser's local time)
+        js = "(n)=>{const d=new Date();d.setDate(d.getDate()-n);const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}"
+        def streak_case(days_ago, count):
+            pg.goto(B); pg.evaluate("([js,n,c])=>{const f=eval(js);localStorage.setItem('iaaj.state.v1',JSON.stringify({streak:{last:f(n),count:c,best:c}}))}", [js, days_ago, count])
+            pg.goto(B + '#/today'); pg.reload(); pg.wait_for_selector('text=I read it today'); pg.click('text=I read it today'); pg.wait_for_timeout(200)
+            return pg.evaluate("JSON.parse(localStorage.getItem('iaaj.state.v1')).streak.count")
+        eq('streak continues from yesterday', streak_case(1, 3), 4)
+        eq('streak resets after gap', streak_case(3, 7), 1)
+        pg.goto(B); pg.evaluate("localStorage.setItem('iaaj.state.v1','{\"streak\":{\"last\":\"<b>\",\"count\":-5,\"best\":1e99},\"known\":[\"x\",1,\"John 3:16\"]}')")
+        pg.goto(B + '#/me'); pg.reload(); pg.wait_for_selector('main h1'); eq('bad streak ignored', '0 days streak' in pg.inner_text('main'), True)
+        pg.goto(B + '#/memorize'); pg.wait_for_selector('button.blank'); n0 = pg.locator('button.blank').count()
+        pg.click('button.blank >> nth=0'); eq('reveal reduces blanks', pg.locator('button.blank').count(), n0 - 1)
+        pg.click('text=Hard'); eq('hard hides more', pg.locator('button.blank').count() >= n0, True)
+        pg.goto(B + '#/seeker'); pg.wait_for_selector('.card.tap'); eq('seeker steps', pg.locator('.card.tap').count(), 6)
         eq('js errors', errs, []); b.close()
 finally:
     srv.terminate()

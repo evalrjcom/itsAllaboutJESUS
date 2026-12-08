@@ -1,4 +1,4 @@
-# itsAllaboutJESUS (v1.0.1)
+# itsAllaboutJESUS (v1.1.0)
 
 A mobile-first, installable, offline-capable web app: a six-module journey from God's Law to the New Creation.
 
@@ -17,7 +17,8 @@ A mobile-first, installable, offline-capable web app: a six-module journey from 
 - **Beatitudes Heart-Check**: worldly vs. Kingdom values, reflection prompts, private self-rating
 - **Revelation Explorer**: chronological timeline focused on what Jesus does, with a respectful note on differing views
 - **Ask Anything**: searchable, filterable answers to hard questions
-- Lesson notes, progress tracking, notes export, dark mode, text size, offline use
+- **Verse of the Day** with a daily streak, **Memorize Scripture** practice, and a **Seeker path** for newcomers
+- Lesson notes, sharing, progress tracking, notes export, dark mode, text size, offline use
 
 All progress and notes stay on the device (`localStorage`). Scripture: King James Version (public domain).
 
@@ -32,9 +33,9 @@ Install on a phone: open the site, then "Add to Home Screen".
 | File | Purpose |
 |---|---|
 | `index.html` | Shell, CSP, nav |
-| `content_v1.0.1.js` | All teaching content (data only) |
-| `app_v1.0.1.js` | Router, views, state |
-| `styles_v1.0.1.css` | Mobile-first styles, light/dark |
+| `content_v1.1.0.js` | All teaching content (data only) |
+| `app_v1.1.0.js` | Router, views, state |
+| `styles_v1.1.0.css` | Mobile-first styles, light/dark |
 | `sw.js` | Offline cache (cache name carries the version) |
 | `manifest.webmanifest`, `icons/` | PWA install |
 | `tools/check.js` | Release gate (`node tools/check.js`) |

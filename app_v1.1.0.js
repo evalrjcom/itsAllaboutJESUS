@@ -1,4 +1,4 @@
-/* itsAllaboutJESUS - app_v1.0.1.js (v1.0.1)
+/* itsAllaboutJESUS - app_v1.1.0.js (v1.1.0)
  * Hash-routed single-page app. No innerHTML anywhere: every node is built with
  * h() / textContent, so content and user notes can never inject markup.
  * State lives in localStorage under one key, validated on load, written
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.0.1';
+  var VERSION = '1.1.0';
   var C = window.CONTENT;
   if (!C || C.version !== VERSION) {
     document.getElementById('main').textContent = 'Content failed to load or version mismatch. Please reload.';
@@ -19,11 +19,20 @@
   var MAX_NOTE = 5000;
   var lessons = [];
   C.modules.forEach(function (m) { m.lessons.forEach(function (l) { l._m = m; lessons.push(l); }); });
-  // CHANGED v1.0.1: null-prototype map so ids like '__proto__'/'constructor' can't resolve (route + storage validation)
+  // CHANGED v1.1.0: null-prototype map so ids like '__proto__'/'constructor' can't resolve (route + storage validation)
   var lessonById = Object.create(null);
   lessons.forEach(function (l) { lessonById[l.id] = l; });
 
-  function blank() { return { done: {}, notes: {}, heart: {}, theme: 'auto', fs: 'm' }; }
+  // NEW v1.1.0: pool of verses that have full text (used by Verse of the Day + memory practice)
+  var pool = [], poolRefs = Object.create(null);
+  lessons.forEach(function (l) {
+    l.verses.forEach(function (v) {
+      if (v.t && v.t.charAt(0) !== '\u2026' && !poolRefs[v.ref]) { v._l = l.id; poolRefs[v.ref] = true; pool.push(v); }
+    });
+  });
+  if (!poolRefs[C.respond.verse.ref]) { poolRefs[C.respond.verse.ref] = true; pool.push(C.respond.verse); }
+
+  function blank() { return { done: {}, notes: {}, heart: {}, theme: 'auto', fs: 'm', streak: { last: '', count: 0, best: 0 }, known: [] }; }
   function load() {
     var s = blank();
     try {
@@ -39,6 +48,13 @@
         var n = +k, v = +o.heart[k];
         if (n >= 1 && n <= 8 && v >= 1 && v <= 5) s.heart[n] = v;
       });
+      // NEW v1.1.0: validate streak (strict date shape, bounded ints) and memorised-verse refs
+      if (o.streak && typeof o.streak === 'object') {
+        var last = typeof o.streak.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.streak.last) ? o.streak.last : '';
+        var cnt = Math.floor(+o.streak.count), bst = Math.floor(+o.streak.best);
+        if (last && cnt >= 1 && cnt <= 100000) s.streak = { last: last, count: cnt, best: Math.max(cnt, bst >= 0 && bst <= 100000 ? bst : 0) };
+      }
+      if (Array.isArray(o.known)) o.known.slice(0, 500).forEach(function (r) { if (typeof r === 'string' && poolRefs[r] && s.known.indexOf(r) < 0) s.known.push(r); });
       if (['auto', 'light', 'dark'].indexOf(o.theme) >= 0) s.theme = o.theme;
       if (['s', 'm', 'l'].indexOf(o.fs) >= 0) s.fs = o.fs;
     } catch (e) { /* corrupt or unavailable storage: start fresh */ }
@@ -99,6 +115,32 @@
     return [out, h('div', null, links)];
   }
 
+  /* ---------- NEW v1.1.0: daily verse, streak, sharing ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); } // setDate handles month/year/DST edges
+  function streakNow() { var s = state.streak; return (s.last === todayStr() || s.last === yesterdayStr()) ? s.count : 0; }
+  function readToday() { return state.streak.last === todayStr(); }
+  function markRead() {
+    if (readToday()) return;
+    var s = state.streak;
+    s.count = (s.last === yesterdayStr()) ? s.count + 1 : 1;
+    s.last = todayStr();
+    if (s.count > s.best) s.best = s.count;
+    flush();
+  }
+  function dayIndex() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % pool.length; }
+  function copyLink(url) {
+    try { navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast(url); }); } catch (e) { toast(url); }
+  }
+  function shareLesson(l) {
+    var url = location.origin + location.pathname + '#/l/' + l.id;
+    var data = { title: l.title + ' \u00b7 It\u2019s All About Jesus', text: l.summary, url: url };
+    if (navigator.share) navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') copyLink(url); });
+    else copyLink(url);
+  }
+
   /* ---------- progress ---------- */
   function doneCount() { return Object.keys(state.done).length; }
   function modDone(m) { return m.lessons.filter(function (l) { return state.done[l.id]; }).length; }
@@ -130,6 +172,15 @@
           ring(pct)),
         next ? h('a', { class: 'btn alt block', href: '#/l/' + next.id }, d ? 'Continue: ' + next.id + ' ' + next.title : 'Start with ' + next.id + ' ' + next.title)
              : h('p', { text: 'You finished every lesson. Praise God!' })),
+      h('a', { class: 'card tap row', href: '#/today' },
+        h('div', { class: 'big-icon', 'aria-hidden': 'true', text: '\ud83c\udf05' }),
+        h('div', { class: 'grow' }, h('h3', { text: 'Verse of the Day' }),
+          h('div', { class: 'muted', text: streakNow() ? '\ud83d\udd25 ' + plural(streakNow(), 'day') + ' streak' + (readToday() ? ' \u00b7 read today' : '') : 'Read today\u2019s verse to start a streak' })),
+        h('span', { class: 'chev', text: '\u203a' })),
+      h('a', { class: 'card tap row', href: '#/seeker' },
+        h('div', { class: 'big-icon', 'aria-hidden': 'true', text: '\ud83e\udded' }),
+        h('div', { class: 'grow' }, h('h3', { text: 'New to Jesus? Start here' }), h('div', { class: 'muted', text: 'A short five-step path' })),
+        h('span', { class: 'chev', text: '\u203a' })),
       h('h2', { text: 'Modules' }),
       C.modules.map(function (m) {
         var md = modDone(m);
@@ -191,10 +242,95 @@
       h('div', { class: 'reflect' }, h('strong', { text: 'Reflect: ' }), l.reflect),
       l.tool ? h('a', { class: 'btn alt block', href: l.tool.to }, l.tool.label + ' →') : null,
       h('h3', { text: 'My notes' }), ta,
-      h('div', { class: 'btns' }, doneBtn),
+      h('div', { class: 'btns' }, doneBtn, h('button', { class: 'btn alt block', text: 'Share this lesson', onclick: function () { shareLesson(l); } })),
       h('div', { class: 'row' },
         prev ? h('a', { class: 'btn alt grow', href: '#/l/' + prev.id }, '← ' + prev.id) : h('span', { class: 'grow' }),
         nxt ? h('a', { class: 'btn grow', href: '#/l/' + nxt.id }, nxt.id + ' →') : h('a', { class: 'btn grow', href: '#/respond' }, 'Respond →'))
+    ];
+  };
+
+  views.today = function () {
+    var v = pool[dayIndex()];
+    var btn = h('button', { class: 'btn block' + (readToday() ? ' done' : ''), text: readToday() ? '\u2713 Read today' : 'I read it today' });
+    btn.addEventListener('click', function () { if (!readToday()) { markRead(); toast('Streak: ' + plural(streakNow(), 'day')); } render(); });
+    return [
+      h('h1', { text: 'Verse of the Day' }),
+      h('p', { class: 'muted', text: streakNow() ? '\ud83d\udd25 ' + plural(streakNow(), 'day') + ' streak \u00b7 best ' + state.streak.best : 'No streak yet. Read today\u2019s verse to begin.' }),
+      verseBlock(v),
+      h('p', { class: 'muted' }, v._l ? ['From ', h('a', { href: '#/l/' + v._l, text: 'lesson ' + v._l }), '. '] : '', refLink(v.ref)),
+      h('div', { class: 'btns' }, btn),
+      h('a', { class: 'btn alt block', href: '#/memorize' }, 'Practice memorizing verses \u2192')
+    ];
+  };
+
+  // Memory practice: words are hidden in a deterministic (per verse + level) order; tap a blank to reveal it.
+  var memoIdx = null, memoLevel = 2;
+  views.memorize = function () {
+    if (memoIdx === null) memoIdx = dayIndex();
+    var box = h('div');
+    var revealed = Object.create(null);
+    function hiddenSet(v) {
+      var words = v.t.split(/\s+/), el = [];
+      words.forEach(function (w, i) { if (/[A-Za-z]/.test(w)) el.push(i); });
+      var seed = (memoIdx + 1) * 9301 + memoLevel * 49297, keys = {};
+      el.forEach(function (i) { seed = (seed * 1103515245 + 12345) % 2147483648; keys[i] = seed; });
+      el.sort(function (a, b) { return keys[a] - keys[b]; });
+      var n = Math.round(el.length * [0.3, 0.6, 0.9][memoLevel - 1]);
+      var set = Object.create(null); el.slice(0, n).forEach(function (i) { set[i] = true; });
+      return { words: words, set: set };
+    }
+    function draw() {
+      var v = pool[memoIdx], hs = hiddenSet(v), known = state.known.indexOf(v.ref) >= 0;
+      var p = h('p', { class: 'memo' });
+      hs.words.forEach(function (w, i) {
+        if (i) p.appendChild(document.createTextNode(' '));
+        if (hs.set[i] && !revealed[i]) {
+          var b = h('button', { class: 'blank', 'aria-label': 'Hidden word. Tap to reveal.', text: '_'.repeat(Math.min(Math.max(w.length, 3), 9)) });
+          b.addEventListener('click', function () { revealed[i] = true; draw(); });
+          p.appendChild(b);
+        } else p.appendChild(document.createTextNode(w));
+      });
+      var chips = h('div', { role: 'group', 'aria-label': 'Difficulty' });
+      [['Easy', 1], ['Medium', 2], ['Hard', 3]].forEach(function (o) {
+        var c = h('button', { class: 'chip' + (memoLevel === o[1] ? ' on' : ''), 'aria-pressed': memoLevel === o[1] ? 'true' : 'false', text: o[0] });
+        c.addEventListener('click', function () { memoLevel = o[1]; revealed = Object.create(null); draw(); });
+        chips.appendChild(c);
+      });
+      var knowBtn = h('button', { class: 'btn alt', text: known ? '\u2713 Memorized (tap to undo)' : 'I know this one' });
+      knowBtn.addEventListener('click', function () {
+        var k = state.known.indexOf(v.ref); if (k >= 0) state.known.splice(k, 1); else state.known.push(v.ref);
+        save(); draw();
+      });
+      var next = h('button', { class: 'btn', text: 'Next verse \u2192' });
+      next.addEventListener('click', function () { memoIdx = (memoIdx + 1) % pool.length; revealed = Object.create(null); draw(); });
+      var all = h('button', { class: 'btn alt', text: 'Show all' });
+      all.addEventListener('click', function () { hs.words.forEach(function (_, i) { revealed[i] = true; }); draw(); });
+      box.textContent = '';
+      add(box, [chips, h('blockquote', null, p, h('cite', null, v.ref + ' (KJV)')),
+        h('div', { class: 'btns' }, all, knowBtn, next),
+        h('p', { class: 'muted', text: plural(state.known.length, 'verse') + ' memorized of ' + pool.length })]);
+    }
+    draw();
+    return [h('h1', { text: 'Memorize Scripture' }), h('p', { class: 'muted', text: 'Tap a blank to reveal that word. Say the verse aloud, then check yourself.' }), box];
+  };
+
+  views.seeker = function () {
+    var S = C.seeker;
+    return [
+      h('h1', { text: 'New to Jesus? Start here' }),
+      h('p', { text: S.intro }),
+      S.steps.map(function (s, i) {
+        var l = lessonById[s.id];
+        return h('a', { class: 'card tap row', href: '#/l/' + s.id },
+          h('div', { class: 'tag', text: String(i + 1) }),
+          h('div', { class: 'grow' }, h('h3', { text: l.title }), h('div', { class: 'muted', text: s.why })),
+          h('span', { class: state.done[s.id] ? 'ok' : 'chev', text: state.done[s.id] ? '\u2713' : '\u203a' }));
+      }),
+      h('a', { class: 'card tap row', href: '#/respond' },
+        h('div', { class: 'tag', text: String(S.steps.length + 1) }),
+        h('div', { class: 'grow' }, h('h3', { text: 'Responding to Jesus' }), h('div', { class: 'muted', text: 'What to do with what you have learned' })),
+        h('span', { class: 'chev', text: '\u203a' })),
+      h('a', { class: 'btn alt block', href: '#/ask' }, 'I have questions \u2192')
     ];
   };
 
@@ -361,13 +497,14 @@
     exportBtn.addEventListener('click', exportNotes);
     var resetBtn = h('button', { class: 'btn alt block', text: 'Reset progress and notes' });
     resetBtn.addEventListener('click', function () {
-      if (!window.confirm('Delete all progress, notes and ratings on this device?')) return;
+      if (!window.confirm('Delete all progress, notes, ratings, streak and memorized verses on this device?')) return;
       var theme = state.theme, fs = state.fs;
       state = blank(); state.theme = theme; state.fs = fs; flush(); toast('Reset'); render();
     });
     return [
       h('h1', { text: 'Progress & Settings' }),
       h('div', { class: 'card' }, h('strong', { text: d + ' of ' + total + ' lessons complete' }),
+        h('p', { class: 'muted', text: '\ud83d\udd25 ' + plural(streakNow(), 'day') + ' streak (best ' + state.streak.best + ') \u00b7 ' + plural(state.known.length, 'verse') + ' memorized' }),
         h('p', { class: 'muted', text: plural(Object.keys(state.notes).length, 'note') + ' · ' + Object.keys(state.heart).length + ' of 8 beatitudes rated' })),
       h('h3', { text: 'Theme' }), seg('Theme', 'theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]),
       h('h3', { text: 'Text size' }), seg('Text size', 'fs', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']]),
@@ -404,16 +541,19 @@
     switch (a) {
       case '': fn = views.home; break;
       case 'm': fn = function () { return views.module(num); }; break;
-      case 'l': fn = function () { return views.lesson(safeDecode(b)); }; break; // CHANGED v1.0.1: malformed %-escapes no longer throw
+      case 'l': fn = function () { return views.lesson(safeDecode(b)); }; break; // CHANGED v1.1.0: malformed %-escapes no longer throw
       case 'iam': tab = 'iam'; fn = num ? function () { return views.iamDetail(num); } : views.iamList; break;
       case 'beat': tab = 'beat'; fn = num ? function () { return views.beatDetail(num); } : views.beatList; break;
       case 'rev': tab = 'rev'; fn = views.rev; break;
       case 'ask': tab = 'ask'; fn = views.ask; break;
+      case 'today': fn = views.today; break;
+      case 'memorize': fn = views.memorize; break;
+      case 'seeker': fn = views.seeker; break;
       case 'respond': fn = views.respond; break;
       case 'me': tab = ''; fn = views.me; break;
       default: fn = notFound;
     }
-    return { fn: fn, tab: tab, depth: p.length > 1 || a === 'respond' || a === 'me' };
+    return { fn: fn, tab: tab, depth: p.length > 1 || ['respond', 'me', 'today', 'memorize', 'seeker'].indexOf(a) >= 0 };
   }
   function safeDecode(s) { try { return decodeURIComponent(s || ''); } catch (e) { return ''; } }
   var lastHash = null;
@@ -421,7 +561,7 @@
     var r = route();
     var keepScroll = lastHash === location.hash;
     var y = window.scrollY;
-    // CHANGED v1.0.1: removed the 'skip render while note is focused' guard; it froze the view on hashchange/back-button.
+    // CHANGED v1.1.0: removed the 'skip render while note is focused' guard; it froze the view on hashchange/back-button.
     var content;
     try { content = r.fn(); } catch (e) { content = [h('h1', { text: 'Something went wrong' }), h('p', { text: 'Please reload.' })]; }
     main.textContent = '';
@@ -434,7 +574,7 @@
     lastHash = location.hash;
   }
   window.addEventListener('hashchange', render);
-  // CHANGED v1.0.1: deterministic parent navigation. history.back() could exit the app (deep link / external referrer).
+  // CHANGED v1.1.0: deterministic parent navigation. history.back() could exit the app (deep link / external referrer).
   backBtn.addEventListener('click', function () {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     var l = p[0] === 'l' ? lessonById[safeDecode(p[1])] : null;
@@ -454,7 +594,7 @@
   applyPrefs();
   render();
 
-  // CHANGED v1.0.1: keep 'Auto' theme-color in sync with the OS, and pick up edits made in another tab.
+  // CHANGED v1.1.0: keep 'Auto' theme-color in sync with the OS, and pick up edits made in another tab.
   if (window.matchMedia) {
     var mq = matchMedia('(prefers-color-scheme: dark)');
     var onMq = function () { applyPrefs(); };
@@ -469,7 +609,7 @@
 
   /* ---------- offline ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    // CHANGED v1.0.1: tell the user when a new version has taken over (previously silent until next reload)
+    // CHANGED v1.1.0: tell the user when a new version has taken over (previously silent until next reload)
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController) toast('Updated. Reload for the latest version.'); });
     window.addEventListener('load', function () {
