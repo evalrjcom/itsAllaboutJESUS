@@ -1,6 +1,6 @@
-/* itsAllaboutJESUS - content_v1.1.0.js
- * All teaching content (data only, no logic). VERSION must match app_v1.1.0.js,
- * styles_v1.1.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
+/* itsAllaboutJESUS - content_v1.1.1.js
+ * All teaching content (data only, no logic). VERSION must match app_v1.1.1.js,
+ * styles_v1.1.1.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
  * Scripture quotations are from the King James Version (public domain).
  * Verses with a "t" field show text; others link out to the passage.
  */
@@ -194,7 +194,7 @@ window.CONTENT = (function () {
             'His disciples sincerely believed they saw Him risen.',
             'Paul, a persecutor, and James, a skeptic, changed completely.',
             'The tomb was found empty (accepted by a majority of scholars, though not all).',
-            'Paul passes on an early creed (1 Corinthians 15:3–8) that scholars date to within a few years of the event.'],
+            'Paul passes on an early creed (1 Corinthians 15:3–8) that many scholars date to within a few years of the event.'],
           verses: [V('1 Corinthians 15:3-4', 'For I delivered unto you first of all that which I also received, how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures:'),
                    V('1 Corinthians 15:5-8')],
           reflect: 'Which explanation best fits all the facts together?' },
@@ -453,6 +453,6 @@ window.CONTENT = (function () {
     ]
   };
 
-  return { version: '1.1.0', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
+  return { version: '1.1.1', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
            revelation: revelation, cats: cats, qa: qa, respond: respond };
 })();

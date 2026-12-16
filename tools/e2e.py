@@ -37,6 +37,18 @@ try:
         pg.click('button.blank >> nth=0'); eq('reveal reduces blanks', pg.locator('button.blank').count(), n0 - 1)
         pg.click('text=Hard'); eq('hard hides more', pg.locator('button.blank').count() >= n0, True)
         pg.goto(B + '#/seeker'); pg.wait_for_selector('.card.tap'); eq('seeker steps', pg.locator('.card.tap').count(), 6)
+        # v1.1.1 regressions
+        pg.goto(B); pg.evaluate("(()=>{const d=new Date();d.setDate(d.getDate()+1);const p=x=>String(x).padStart(2,'0');localStorage.setItem('iaaj.state.v1',JSON.stringify({streak:{last:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),count:5,best:5}}))})()")
+        pg.goto(B + '#/today'); pg.reload(); pg.wait_for_selector('main h1'); t = pg.inner_text('main')
+        eq('future-dated streak kept', '5 days streak' in t and 'Read today' in t, True)
+        pg.goto(B + '#/memorize'); pg.reload(); pg.wait_for_selector('button.blank'); pg.click('button.blank >> nth=0')
+        eq('focus kept after reveal', pg.evaluate("document.activeElement.className"), 'blank')
+        pg.goto(B + '#/l/1.1'); pg.reload(); pg.wait_for_selector('[data-fid=done]'); pg.click('[data-fid=done]'); pg.wait_for_timeout(100)
+        eq('focus kept after toggle', pg.evaluate("document.activeElement.getAttribute('data-fid')"), 'done')
+        pg.evaluate("() => { navigator.share = d => { window.__shared = d.url; return Promise.resolve(); }; }")
+        pg.click('text=Share this lesson'); pg.wait_for_timeout(100)
+        sh = pg.evaluate("window.__shared || ''"); eq('share url', sh.startswith(B) and sh.endswith('#/l/1.1') and 'null' not in sh, True)
+        pg.goto(B + '#/memorize'); pg.click('#back'); pg.wait_for_timeout(100); eq('memorize back', pg.evaluate('location.hash'), '#/today')
         eq('js errors', errs, []); b.close()
 finally:
     srv.terminate()
