@@ -1,4 +1,4 @@
-/* itsAllaboutJESUS - app_v1.1.0.js (v1.1.0)
+/* itsAllaboutJESUS - app_v1.1.1.js (v1.1.1)
  * Hash-routed single-page app. No innerHTML anywhere: every node is built with
  * h() / textContent, so content and user notes can never inject markup.
  * State lives in localStorage under one key, validated on load, written
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var C = window.CONTENT;
   if (!C || C.version !== VERSION) {
     document.getElementById('main').textContent = 'Content failed to load or version mismatch. Please reload.';
@@ -19,7 +19,7 @@
   var MAX_NOTE = 5000;
   var lessons = [];
   C.modules.forEach(function (m) { m.lessons.forEach(function (l) { l._m = m; lessons.push(l); }); });
-  // CHANGED v1.1.0: null-prototype map so ids like '__proto__'/'constructor' can't resolve (route + storage validation)
+  // CHANGED v1.0.1: null-prototype map so ids like '__proto__'/'constructor' can't resolve (route + storage validation)
   var lessonById = Object.create(null);
   lessons.forEach(function (l) { lessonById[l.id] = l; });
 
@@ -120,12 +120,15 @@
   function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function todayStr() { return ymd(new Date()); }
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); } // setDate handles month/year/DST edges
-  function streakNow() { var s = state.streak; return (s.last === todayStr() || s.last === yesterdayStr()) ? s.count : 0; }
-  function readToday() { return state.streak.last === todayStr(); }
+  // CHANGED v1.1.1: a 'last' date in the future (clock or timezone moved backwards, e.g. travelling west) counts as today,
+  // so the streak is kept and not double-counted (ISO dates compare correctly as strings).
+  function lastEff() { var t = todayStr(), l = state.streak.last; return l > t ? t : l; }
+  function streakNow() { var l = lastEff(); return (l === todayStr() || l === yesterdayStr()) ? state.streak.count : 0; }
+  function readToday() { return lastEff() === todayStr(); }
   function markRead() {
     if (readToday()) return;
     var s = state.streak;
-    s.count = (s.last === yesterdayStr()) ? s.count + 1 : 1;
+    s.count = (lastEff() === yesterdayStr()) ? s.count + 1 : 1;
     s.last = todayStr();
     if (s.count > s.best) s.best = s.count;
     flush();
@@ -135,7 +138,8 @@
     try { navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast(url); }); } catch (e) { toast(url); }
   }
   function shareLesson(l) {
-    var url = location.origin + location.pathname + '#/l/' + l.id;
+    // CHANGED v1.1.1: location.origin is the string 'null' on file:// pages, producing a broken link
+    var url = location.href.split('#')[0] + '#/l/' + l.id;
     var data = { title: l.title + ' \u00b7 It\u2019s All About Jesus', text: l.summary, url: url };
     if (navigator.share) navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') copyLink(url); });
     else copyLink(url);
@@ -225,7 +229,7 @@
       if (ta.value) state.notes[l.id] = ta.value; else delete state.notes[l.id];
       save();
     });
-    var doneBtn = h('button', { class: 'btn block' + (state.done[l.id] ? ' done' : ''), 'aria-pressed': state.done[l.id] ? 'true' : 'false',
+    var doneBtn = h('button', { 'data-fid': 'done', class: 'btn block' + (state.done[l.id] ? ' done' : ''), 'aria-pressed': state.done[l.id] ? 'true' : 'false',
       text: state.done[l.id] ? '✓ Completed (tap to undo)' : 'Mark lesson complete' });
     doneBtn.addEventListener('click', function () {
       if (state.done[l.id]) delete state.done[l.id]; else state.done[l.id] = true;
@@ -251,7 +255,7 @@
 
   views.today = function () {
     var v = pool[dayIndex()];
-    var btn = h('button', { class: 'btn block' + (readToday() ? ' done' : ''), text: readToday() ? '\u2713 Read today' : 'I read it today' });
+    var btn = h('button', { 'data-fid': 'read', class: 'btn block' + (readToday() ? ' done' : ''), text: readToday() ? '\u2713 Read today' : 'I read it today' });
     btn.addEventListener('click', function () { if (!readToday()) { markRead(); toast('Streak: ' + plural(streakNow(), 'day')); } render(); });
     return [
       h('h1', { text: 'Verse of the Day' }),
@@ -273,42 +277,47 @@
       var words = v.t.split(/\s+/), el = [];
       words.forEach(function (w, i) { if (/[A-Za-z]/.test(w)) el.push(i); });
       var seed = (memoIdx + 1) * 9301 + memoLevel * 49297, keys = {};
-      el.forEach(function (i) { seed = (seed * 1103515245 + 12345) % 2147483648; keys[i] = seed; });
+      // CHANGED v1.1.1: 32-bit integer LCG via Math.imul (the old float multiply exceeded 2^53 and lost precision)
+      seed = seed >>> 0;
+      el.forEach(function (i) { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; keys[i] = seed; });
       el.sort(function (a, b) { return keys[a] - keys[b]; });
       var n = Math.round(el.length * [0.3, 0.6, 0.9][memoLevel - 1]);
       var set = Object.create(null); el.slice(0, n).forEach(function (i) { set[i] = true; });
       return { words: words, set: set };
     }
-    function draw() {
+    // CHANGED v1.1.1: draw() rebuilds the DOM, which dropped keyboard/screen-reader focus on every tap; refocus a sensible control
+    function draw(sel, fb) {
       var v = pool[memoIdx], hs = hiddenSet(v), known = state.known.indexOf(v.ref) >= 0;
       var p = h('p', { class: 'memo' });
       hs.words.forEach(function (w, i) {
         if (i) p.appendChild(document.createTextNode(' '));
         if (hs.set[i] && !revealed[i]) {
           var b = h('button', { class: 'blank', 'aria-label': 'Hidden word. Tap to reveal.', text: '_'.repeat(Math.min(Math.max(w.length, 3), 9)) });
-          b.addEventListener('click', function () { revealed[i] = true; draw(); });
+          b.addEventListener('click', function () { revealed[i] = true; draw('button.blank', '[data-act=know]'); });
           p.appendChild(b);
         } else p.appendChild(document.createTextNode(w));
       });
       var chips = h('div', { role: 'group', 'aria-label': 'Difficulty' });
       [['Easy', 1], ['Medium', 2], ['Hard', 3]].forEach(function (o) {
         var c = h('button', { class: 'chip' + (memoLevel === o[1] ? ' on' : ''), 'aria-pressed': memoLevel === o[1] ? 'true' : 'false', text: o[0] });
-        c.addEventListener('click', function () { memoLevel = o[1]; revealed = Object.create(null); draw(); });
+        c.addEventListener('click', function () { memoLevel = o[1]; revealed = Object.create(null); draw('.chip.on'); });
         chips.appendChild(c);
       });
-      var knowBtn = h('button', { class: 'btn alt', text: known ? '\u2713 Memorized (tap to undo)' : 'I know this one' });
+      var knowBtn = h('button', { class: 'btn alt', 'data-act': 'know', text: known ? '\u2713 Memorized (tap to undo)' : 'I know this one' });
       knowBtn.addEventListener('click', function () {
         var k = state.known.indexOf(v.ref); if (k >= 0) state.known.splice(k, 1); else state.known.push(v.ref);
-        save(); draw();
+        save(); draw('[data-act=know]');
       });
-      var next = h('button', { class: 'btn', text: 'Next verse \u2192' });
-      next.addEventListener('click', function () { memoIdx = (memoIdx + 1) % pool.length; revealed = Object.create(null); draw(); });
+      var next = h('button', { class: 'btn', 'data-act': 'next', text: 'Next verse \u2192' });
+      next.addEventListener('click', function () { memoIdx = (memoIdx + 1) % pool.length; revealed = Object.create(null); draw('[data-act=next]'); });
       var all = h('button', { class: 'btn alt', text: 'Show all' });
-      all.addEventListener('click', function () { hs.words.forEach(function (_, i) { revealed[i] = true; }); draw(); });
+      all.addEventListener('click', function () { hs.words.forEach(function (_, i) { revealed[i] = true; }); draw('[data-act=know]'); });
       box.textContent = '';
       add(box, [chips, h('blockquote', null, p, h('cite', null, v.ref + ' (KJV)')),
         h('div', { class: 'btns' }, all, knowBtn, next),
         h('p', { class: 'muted', text: plural(state.known.length, 'verse') + ' memorized of ' + pool.length })]);
+      var ft = sel && (box.querySelector(sel) || (fb && box.querySelector(fb)));
+      if (ft) ft.focus({ preventScroll: true });
     }
     draw();
     return [h('h1', { text: 'Memorize Scripture' }), h('p', { class: 'muted', text: 'Tap a blank to reveal that word. Say the verse aloud, then check yourself.' }), box];
@@ -487,7 +496,7 @@
     function seg(label, key, opts) {
       var box = h('div', { class: 'btns', role: 'group', 'aria-label': label });
       opts.forEach(function (o) {
-        var b = h('button', { class: 'chip' + (state[key] === o[0] ? ' on' : ''), 'aria-pressed': state[key] === o[0] ? 'true' : 'false', text: o[1] });
+        var b = h('button', { 'data-fid': 'seg-' + key + '-' + o[0], class: 'chip' + (state[key] === o[0] ? ' on' : ''), 'aria-pressed': state[key] === o[0] ? 'true' : 'false', text: o[1] });
         b.addEventListener('click', function () { state[key] = o[0]; flush(); applyPrefs(); render(); });
         box.appendChild(b);
       });
@@ -541,7 +550,7 @@
     switch (a) {
       case '': fn = views.home; break;
       case 'm': fn = function () { return views.module(num); }; break;
-      case 'l': fn = function () { return views.lesson(safeDecode(b)); }; break; // CHANGED v1.1.0: malformed %-escapes no longer throw
+      case 'l': fn = function () { return views.lesson(safeDecode(b)); }; break; // CHANGED v1.0.1: malformed %-escapes no longer throw
       case 'iam': tab = 'iam'; fn = num ? function () { return views.iamDetail(num); } : views.iamList; break;
       case 'beat': tab = 'beat'; fn = num ? function () { return views.beatDetail(num); } : views.beatList; break;
       case 'rev': tab = 'rev'; fn = views.rev; break;
@@ -556,12 +565,14 @@
     return { fn: fn, tab: tab, depth: p.length > 1 || ['respond', 'me', 'today', 'memorize', 'seeker'].indexOf(a) >= 0 };
   }
   function safeDecode(s) { try { return decodeURIComponent(s || ''); } catch (e) { return ''; } }
-  var lastHash = null;
+  var lastHash = null, renderedDay = null;
   function render() {
     var r = route();
     var keepScroll = lastHash === location.hash;
     var y = window.scrollY;
-    // CHANGED v1.1.0: removed the 'skip render while note is focused' guard; it froze the view on hashchange/back-button.
+    // CHANGED v1.0.1: removed the 'skip render while note is focused' guard; it froze the view on hashchange/back-button.
+    // CHANGED v1.1.1: remember which control had focus so same-page re-renders (toggle, theme chip) don't drop it
+    var ae = document.activeElement, fid = ae && ae.getAttribute ? ae.getAttribute('data-fid') : null;
     var content;
     try { content = r.fn(); } catch (e) { content = [h('h1', { text: 'Something went wrong' }), h('p', { text: 'Please reload.' })]; }
     main.textContent = '';
@@ -571,15 +582,24 @@
     });
     backBtn.hidden = !r.depth;
     if (keepScroll) window.scrollTo(0, y); else { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+    if (keepScroll && fid && /^[a-z0-9-]+$/i.test(fid)) { var fe = main.querySelector('[data-fid="' + fid + '"]'); if (fe) fe.focus({ preventScroll: true }); }
     lastHash = location.hash;
+    renderedDay = todayStr();
   }
   window.addEventListener('hashchange', render);
-  // CHANGED v1.1.0: deterministic parent navigation. history.back() could exit the app (deep link / external referrer).
+  // CHANGED v1.1.1: an app left open overnight showed yesterday's streak/verse; refresh when it returns to view on a new day
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || renderedDay === todayStr()) return;
+    var a = document.activeElement;
+    if (!(a && a.id === 'note')) render(); // never rebuild under a note being typed
+  });
+  // CHANGED v1.0.1: deterministic parent navigation. history.back() could exit the app (deep link / external referrer).
   backBtn.addEventListener('click', function () {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     var l = p[0] === 'l' ? lessonById[safeDecode(p[1])] : null;
     if (l) location.hash = '#/m/' + l._m.id;
     else if ((p[0] === 'iam' || p[0] === 'beat') && p[1]) location.hash = '#/' + p[0];
+    else if (p[0] === 'memorize') location.hash = '#/today'; // CHANGED v1.1.1: back from practice returns to the verse
     else location.hash = '#/';
   });
 
@@ -594,7 +614,7 @@
   applyPrefs();
   render();
 
-  // CHANGED v1.1.0: keep 'Auto' theme-color in sync with the OS, and pick up edits made in another tab.
+  // CHANGED v1.0.1: keep 'Auto' theme-color in sync with the OS, and pick up edits made in another tab.
   if (window.matchMedia) {
     var mq = matchMedia('(prefers-color-scheme: dark)');
     var onMq = function () { applyPrefs(); };
@@ -609,7 +629,7 @@
 
   /* ---------- offline ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    // CHANGED v1.1.0: tell the user when a new version has taken over (previously silent until next reload)
+    // CHANGED v1.0.1: tell the user when a new version has taken over (previously silent until next reload)
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController) toast('Updated. Reload for the latest version.'); });
     window.addEventListener('load', function () {

@@ -1,9 +1,9 @@
-/* itsAllaboutJESUS - styles_v1.1.0.css (v1.1.0) */
+/* itsAllaboutJESUS - styles_v1.1.1.css (v1.1.1) */
 :root {
   --bg: #faf7f0; --card: #ffffff; --ink: #1f2430; --muted: #5d6475;
   --accent: #1f3a5f; --gold: #b8862b; --gold-soft: #f3e7cc; --line: #e6dfcf;
   --ok: #2f7d4f; --danger: #a93a3a; --nav-h: 62px; --radius: 16px;
-  --fs: 17px; --gold-ink: #7a5614; /* CHANGED v1.1.0: AA-contrast gold for text (old gold was ~2.6:1) */
+  --fs: 17px; --gold-ink: #7a5614; /* CHANGED v1.0.1: AA-contrast gold for text (old gold was ~2.6:1) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -165,3 +165,10 @@ button.blank:active { background: var(--gold-soft); }
 
 /* FIX v1.1.0: programmatic focus on <main> (for screen readers) drew a gold ring; :focus-visible out-ranked "main { outline: none }" */
 main:focus, main:focus-visible { outline: none; }
+
+/* CHANGED v1.1.1: landscape notch safe areas; 16px minimum on inputs (iOS zooms on focus below 16px); no double-tap-zoom delay */
+.top { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+nav.tabs { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+textarea, input[type=search] { font-size: max(16px, 1rem); }
+button, a, summary, .chip, .blank { touch-action: manipulation; }

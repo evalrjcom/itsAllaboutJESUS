@@ -1,4 +1,4 @@
-# itsAllaboutJESUS (v1.1.0)
+# itsAllaboutJESUS (v1.1.1)
 
 A mobile-first, installable, offline-capable web app: a six-module journey from God's Law to the New Creation.
 
@@ -33,9 +33,9 @@ Install on a phone: open the site, then "Add to Home Screen".
 | File | Purpose |
 |---|---|
 | `index.html` | Shell, CSP, nav |
-| `content_v1.1.0.js` | All teaching content (data only) |
-| `app_v1.1.0.js` | Router, views, state |
-| `styles_v1.1.0.css` | Mobile-first styles, light/dark |
+| `content_v1.1.1.js` | All teaching content (data only) |
+| `app_v1.1.1.js` | Router, views, state |
+| `styles_v1.1.1.css` | Mobile-first styles, light/dark |
 | `sw.js` | Offline cache (cache name carries the version) |
 | `manifest.webmanifest`, `icons/` | PWA install |
 | `tools/check.js` | Release gate (`node tools/check.js`) |
