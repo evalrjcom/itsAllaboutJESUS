@@ -1,17 +1,23 @@
-/* itsAllaboutJESUS - sw.js (v1.1.0)
+/* itsAllaboutJESUS - sw.js (v1.1.1)
  * Cache-first for the same-origin app shell; network fallback; old caches purged.
  * Bump VERSION together with every versioned filename below on each release. */
 'use strict';
-var VERSION = '1.1.0';
+var VERSION = '1.1.1';
 var CACHE = 'iaaj-' + VERSION;
 var SHELL = [
-  './', 'index.html', 'styles_v1.1.0.css', 'content_v1.1.0.js', 'app_v1.1.0.js',
+  './', 'index.html', 'styles_v1.1.1.css', 'content_v1.1.1.js', 'app_v1.1.1.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  // CHANGED v1.1.1: addAll() went through the HTTP cache (GitHub Pages sends max-age=600), so a fresh release could precache a
+  // stale index.html that points at deleted versioned files. cache:'reload' always hits the network; any failure aborts install.
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(SHELL.map(function (u) {
+      return fetch(new Request(u, { cache: 'reload' })).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); });
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {

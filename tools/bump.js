@@ -21,7 +21,8 @@ fs.readdirSync(root).filter(f => f.includes('_v' + old + '.')).forEach(f => {
 // 2. rewrite references (CHANGELOG is history, so it is never rewritten)
 ['index.html', 'sw.js', 'manifest.webmanifest', 'README.md', 'content_v' + next + '.js', 'app_v' + next + '.js', 'styles_v' + next + '.css'].forEach(f => {
   const p = path.join(root, f); let s = fs.readFileSync(p, 'utf8');
-  fs.writeFileSync(p, s.replace(new RegExp(esc(old), 'g'), next));
+  // Provenance markers ("NEW v1.0.1", "CHANGED v1.0.1", "FIX v1.0.1") record when a change was made and must NOT be rewritten.
+  fs.writeFileSync(p, s.replace(new RegExp('(?<!(?:NEW|CHANGED|FIX) v)' + esc(old), 'g'), next));
 });
 // 3. changelog stub
 const cl = path.join(root, 'CHANGELOG.md');

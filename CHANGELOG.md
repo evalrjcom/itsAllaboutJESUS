@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1
+- Fix (offline): service worker precached through the HTTP cache and could store a stale index.html after a release; now uses `cache: 'reload'`.
+- Fix: a streak date in the future (timezone/clock moved back) wiped the streak; it is now treated as today.
+- Fix: keyboard/screen-reader focus was lost on every Memorize tap, lesson toggle and settings chip; focus is now restored.
+- Fix: app left open overnight kept yesterday's verse/streak; refreshes when it returns to view on a new day.
+- Fix: share link was `null/...` on file:// pages; Memorize "Back" now returns to the verse.
+- Fix: memory-blank order used a float LCG that overflowed 2^53; now 32-bit integer math.
+- Mobile/a11y: landscape notch safe areas, 16px minimum input size (no iOS focus-zoom), no double-tap zoom delay, `color-scheme` meta, removed portrait orientation lock.
+- Content: softened the dating claim for the 1 Corinthians 15 creed.
+- Tooling: check.js enforces `cache: 'reload'`; bump.js no longer rewrites "NEW/CHANGED/FIX vX" provenance comments (it had relabelled 1.0.1 changes as 1.1.0).
+
 ## 1.1.0
 - New: Verse of the Day with a reading streak (local-date based, validated storage).
 - New: Memorize Scripture mode: 3 difficulty levels, tap-to-reveal blanks, "I know this" tracking.
