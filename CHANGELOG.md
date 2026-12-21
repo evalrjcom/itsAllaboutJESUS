@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+- UI/UX overhaul: "illuminated manuscript" design language: warm vellum (and a candle-gold night mode), gold-leaf accents, one pigment per module, grain texture, floating blurred tab bar.
+- Typography: Fraunces (scripture and headings), Figtree (UI), Gentium Plus (Greek), bundled in `fonts/` (SIL OFL, licences included) and precached for offline use; no external requests, CSP unchanged.
+- Home: "Continue" button resumes your last lesson, verse-of-the-day preview with streak badge, quick-action tiles, modules with colour and progress bars, dismissible welcome card.
+- Lesson reader: drop-cap intro, numbered key points, reading-progress bar, contextual header title, "Up next" card after completing, gold spark and haptic on completion, module-complete toast.
+- Settings: Install-app button (Android/Chromium) and Add-to-Home-Screen hint (iOS).
+- Replaced emoji tab icons with inline SVG icons; per-page `document.title`; staggered page-enter animation (respects reduced motion); print styles.
+- State: validated `last` and `welcomed` fields (backwards compatible).
+
 ## 1.1.1
 - Fix (offline): service worker precached through the HTTP cache and could store a stale index.html after a release; now uses `cache: 'reload'`.
 - Fix: a streak date in the future (timezone/clock moved back) wiped the streak; it is now treated as today.

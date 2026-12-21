@@ -22,6 +22,8 @@ if (!read('styles_v' + ver + '.css').includes(ver)) errs.push('css header stale'
 fs.readdirSync(root).filter(f => /_v\d+\.\d+\.\d+\./.test(f) && !f.includes('_v' + ver + '.')).forEach(f => errs.push('stale file ' + f));
 // precache list
 const shell = JSON.parse(read('sw.js').match(/var SHELL = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
+['LICENSE-Fraunces-OFL.txt', 'LICENSE-Figtree-OFL.txt', 'LICENSE-GentiumPlus-OFL.txt'].forEach(f => { if (!fs.existsSync(path.join(root, 'fonts', f))) errs.push('missing fonts/' + f); }); // v1.2.0: OFL licences must ship with the fonts
+(read('styles_v' + ver + '.css').match(/url\("([^"]+)"\)/g) || []).forEach(u => { const f = u.slice(5, -2); if (f.indexOf('data:') !== 0 && !fs.existsSync(path.join(root, f))) errs.push('CSS font missing ' + f); });
 shell.forEach(f => { if (f !== './' && !fs.existsSync(path.join(root, f))) errs.push('SW precache missing ' + f); });
 // parse
 files.concat(['sw.js']).filter(f => f.endsWith('.js')).forEach(f => { try { new vm.Script(read(f), { filename: f }); } catch (e) { errs.push(f + ': ' + e.message); } });

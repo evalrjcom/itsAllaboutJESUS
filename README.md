@@ -1,4 +1,4 @@
-# itsAllaboutJESUS (v1.1.1)
+# itsAllaboutJESUS (v1.2.0)
 
 A mobile-first, installable, offline-capable web app: a six-module journey from God's Law to the New Creation.
 
@@ -33,11 +33,11 @@ Install on a phone: open the site, then "Add to Home Screen".
 | File | Purpose |
 |---|---|
 | `index.html` | Shell, CSP, nav |
-| `content_v1.1.1.js` | All teaching content (data only) |
-| `app_v1.1.1.js` | Router, views, state |
-| `styles_v1.1.1.css` | Mobile-first styles, light/dark |
+| `content_v1.2.0.js` | All teaching content (data only) |
+| `app_v1.2.0.js` | Router, views, state |
+| `styles_v1.2.0.css` | Mobile-first styles, light/dark |
 | `sw.js` | Offline cache (cache name carries the version) |
-| `manifest.webmanifest`, `icons/` | PWA install |
+| `manifest.webmanifest`, `icons/`, `fonts/` | PWA install, bundled OFL fonts |
 | `tools/check.js` | Release gate (`node tools/check.js`) |
 
 ## Releasing a new version
@@ -45,3 +45,6 @@ Install on a phone: open the site, then "Add to Home Screen".
 
 ## Content notes
 Figures such as manuscript counts and "300+ prophecies" are commonly cited and approximate. Where scholarship is divided (minimal-facts empty tomb, Josephus's *Testimonium*, end-times timing), the app says so.
+
+## Fonts
+Bundled in `fonts/` under the SIL Open Font License (see the `LICENSE-*.txt` files there): Fraunces, Figtree and Gentium Plus (Greek subsets). Served from the same origin, so the app stays offline-first.

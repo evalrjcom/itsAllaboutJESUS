@@ -1,13 +1,15 @@
-/* itsAllaboutJESUS - sw.js (v1.1.1)
+/* itsAllaboutJESUS - sw.js (v1.2.0)
  * Cache-first for the same-origin app shell; network fallback; old caches purged.
  * Bump VERSION together with every versioned filename below on each release. */
 'use strict';
-var VERSION = '1.1.1';
+var VERSION = '1.2.0';
 var CACHE = 'iaaj-' + VERSION;
 var SHELL = [
-  './', 'index.html', 'styles_v1.1.1.css', 'content_v1.1.1.js', 'app_v1.1.1.js',
+  './', 'index.html', 'styles_v1.2.0.css', 'content_v1.2.0.js', 'app_v1.2.0.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+  'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  'fonts/fraunces-latin-wght-normal.woff2', 'fonts/fraunces-latin-wght-italic.woff2', 'fonts/fraunces-latin-ext-wght-normal.woff2',
+  'fonts/figtree-latin-wght-normal.woff2', 'fonts/gentium-plus-greek-400-normal.woff2', 'fonts/gentium-plus-greek-ext-400-normal.woff2'
 ];
 
 self.addEventListener('install', function (e) {
