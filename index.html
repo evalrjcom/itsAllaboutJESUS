@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- itsAllaboutJESUS v1.1.1 -->
+<!-- itsAllaboutJESUS v1.2.0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -16,25 +16,28 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles_v1.1.1.css">
+<link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles_v1.2.0.css">
 <title>It’s All About Jesus</title>
 </head>
 <body>
-<header class="top">
-  <button class="icon-btn" id="back" aria-label="Back" hidden>←</button>
-  <div class="brand">It’s All About <span>Jesus</span></div>
-  <a class="icon-btn gear" href="#/me" aria-label="Progress and settings">⚙️</a>
+<header class="top" id="top">
+  <button class="icon-btn" id="back" aria-label="Back" hidden></button>
+  <a class="brand" id="brand" href="#/" aria-label="Home"></a>
+  <a class="icon-btn gear" href="#/me" id="gear" aria-label="Progress and settings"></a>
 </header>
+<div class="rbar" id="rbar" hidden><i id="rfill"></i></div>
 <main id="main" tabindex="-1"></main>
 <nav class="tabs" aria-label="Primary">
-  <a href="#/" data-tab="learn"><span>📖</span>Learn</a>
-  <a href="#/iam" data-tab="iam"><span>✨</span>I AMs</a>
-  <a href="#/beat" data-tab="beat"><span>🕊️</span>Beatitudes</a>
-  <a href="#/rev" data-tab="rev"><span>👑</span>Revelation</a>
-  <a href="#/ask" data-tab="ask"><span>💬</span>Ask</a>
+  <a href="#/" data-tab="learn"><span></span>Learn</a>
+  <a href="#/iam" data-tab="iam"><span></span>I AMs</a>
+  <a href="#/beat" data-tab="beat"><span></span>Beatitudes</a>
+  <a href="#/rev" data-tab="rev"><span></span>Revelation</a>
+  <a href="#/ask" data-tab="ask"><span></span>Ask</a>
 </nav>
 <noscript><p class="noscript">This app needs JavaScript enabled.</p></noscript>
-<script src="content_v1.1.1.js"></script>
-<script src="app_v1.1.1.js"></script>
+<script src="content_v1.2.0.js"></script>
+<script src="app_v1.2.0.js"></script>
 </body>
 </html>

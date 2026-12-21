@@ -1,6 +1,6 @@
-/* itsAllaboutJESUS - content_v1.1.1.js
- * All teaching content (data only, no logic). VERSION must match app_v1.1.1.js,
- * styles_v1.1.1.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
+/* itsAllaboutJESUS - content_v1.2.0.js
+ * All teaching content (data only, no logic). VERSION must match app_v1.2.0.js,
+ * styles_v1.2.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
  * Scripture quotations are from the King James Version (public domain).
  * Verses with a "t" field show text; others link out to the passage.
  */
@@ -453,6 +453,6 @@ window.CONTENT = (function () {
     ]
   };
 
-  return { version: '1.1.1', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
+  return { version: '1.2.0', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
            revelation: revelation, cats: cats, qa: qa, respond: respond };
 })();
