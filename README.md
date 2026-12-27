@@ -2,6 +2,9 @@
 
 A mobile-first, installable, offline-capable web app: a six-module journey from God's Law to the New Creation.
 
+## ▶ Open the app: https://evalrjcom.github.io/itsAllaboutJESUS/
+Nothing to download. On a phone, open the link, then "Add to Home Screen".
+
 **No build step, no dependencies, no tracking.** Pure HTML/CSS/JS served as static files (GitHub Pages ready).
 
 ## Modules
@@ -26,7 +29,7 @@ All progress and notes stay on the device (`localStorage`). Scripture: King Jame
 ```
 python3 -m http.server 8080      # then open http://localhost:8080
 ```
-GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
+Live on GitHub Pages: <https://evalrjcom.github.io/itsAllaboutJESUS/> (deploys from `main` / root; Settings → Pages).
 Install on a phone: open the site, then "Add to Home Screen".
 
 ## Files
