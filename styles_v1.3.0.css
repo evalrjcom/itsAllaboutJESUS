@@ -1,4 +1,4 @@
-/* itsAllaboutJESUS - styles_v1.2.0.css (v1.2.0)
+/* itsAllaboutJESUS - styles_v1.3.0.css (v1.3.0)
  * Design language: "illuminated manuscript for a modern reader".
  * Vellum paper, deep ink, gold leaf, one pigment per module. Fraunces (display + scripture), Figtree (UI + body),
  * Gentium Plus (Greek). All fonts are bundled (OFL) so the app stays offline-first and CSP-clean. */
@@ -183,3 +183,12 @@ button, a, summary, .chip, .blank { touch-action: manipulation; }
 @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } .tiles { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print { .top, nav.tabs, .rbar, body::before { display: none !important; } body { padding: 0; background: #fff; } .card, blockquote { box-shadow: none; } }
+
+/* NEW v1.3.0: Gospel card (home) and Gospel page */
+.gospel-card { background: linear-gradient(150deg, #fff6dc, var(--card) 70%); border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+:root[data-theme="dark"] .gospel-card { background: linear-gradient(150deg, #2b2619, var(--card) 70%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gospel-card { background: linear-gradient(150deg, #2b2619, var(--card) 70%); } }
+.gospel-card h2 { font-size: 1.45rem; margin-bottom: .3em; } .gospel-card p { margin-bottom: .6em; }
+.gospel-card .more { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--accent); }
+.hero.gospel h1 { font-size: 1.9rem; } .hero.gospel p { max-width: none; }
+ol.kp li strong { font-family: var(--serif); font-size: 1.05rem; }

@@ -1,4 +1,4 @@
-/* itsAllaboutJESUS - app_v1.2.0.js (v1.2.0)
+/* itsAllaboutJESUS - app_v1.3.0.js (v1.3.0)
  * Hash-routed single-page app. No innerHTML anywhere: every node is built with
  * h() / textContent, so content and user notes can never inject markup.
  * State lives in localStorage under one key, validated on load, written
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var C = window.CONTENT;
   if (!C || C.version !== VERSION) {
     document.getElementById('main').textContent = 'Content failed to load or version mismatch. Please reload.';
@@ -226,6 +226,12 @@
     var cont = (state.last && lessonById[state.last] && !state.done[state.last]) ? lessonById[state.last] : lessons.filter(function (l) { return !state.done[l.id]; })[0];
     var v = pool[dayIndex()], sn = streakNow();
     var out = [];
+    // NEW v1.3.0: the Gospel is the first thing on the home screen
+    out.push(h('a', { class: 'card tap gospel-card', href: '#/gospel' },
+      h('div', { class: 'eyebrow', text: 'The Gospel' }),
+      h('h2', { text: C.gospel.headline }),
+      h('p', { text: C.gospel.short }),
+      h('span', { class: 'more' }, 'Why know, love and follow Jesus', icon('fwd'))));
     if (!state.welcomed) {
       var dismiss = function () { state.welcomed = true; flush(); render(); };
       out.push(h('section', { class: 'card welcome' },
@@ -550,6 +556,27 @@
     ];
   };
 
+  // NEW v1.3.0: the Gospel in brief, and why knowing/loving/following Jesus grows faith in Jesus alone
+  views.gospel = function () {
+    var g = C.gospel;
+    return [
+      h('section', { class: 'hero gospel' },
+        h('div', { class: 'eyebrow', text: 'The Gospel' }), h('h1', { text: g.headline }), h('p', { text: g.short })),
+      verseBlock(g.verse), h('div', null, refLink(g.verse.ref)),
+      h('div', { class: 'sh', text: 'The good news in five steps' }),
+      h('ol', { class: 'kp' }, g.steps.map(function (s) { return h('li', null, h('div', null, h('strong', { text: s[0] }), h('br'), s[1])); })),
+      h('div', { class: 'sh', text: g.why.title }),
+      h('p', { text: g.why.intro }),
+      g.why.cards.map(function (c, i) {
+        return h('div', { class: 'card mc' + (i * 2 + 1) }, h('h3', { text: c.h }), h('p', { text: c.p }), verseBlock(c.v));
+      }),
+      h('div', { class: 'reflect' }, h('strong', { text: 'In one line' }), g.why.close),
+      h('div', { class: 'reflect' }, h('strong', { text: 'A simple prayer' }), g.pray),
+      h('div', { class: 'btns' }, h('a', { class: 'btn', href: '#/seeker' }, 'Start the path'), h('a', { class: 'btn alt', href: '#/m/1' }, 'Begin lesson 1.1')),
+      h('a', { class: 'btn alt block', href: '#/ask' }, 'I have questions')
+    ];
+  };
+
   views.respond = function () {
     var r = C.respond, vb = verseBlock(r.verse);
     return [
@@ -632,10 +659,11 @@
       case 'memorize': fn = views.memorize; break;
       case 'seeker': fn = views.seeker; break;
       case 'respond': fn = views.respond; break;
+      case 'gospel': fn = views.gospel; break;
       case 'me': tab = ''; fn = views.me; break;
       default: fn = notFound;
     }
-    return { fn: fn, tab: tab, title: titleFor(a, b, num), reader: a === 'l', depth: p.length > 1 || ['respond', 'me', 'today', 'memorize', 'seeker'].indexOf(a) >= 0 };
+    return { fn: fn, tab: tab, title: titleFor(a, b, num), reader: a === 'l', depth: p.length > 1 || ['respond', 'me', 'today', 'memorize', 'seeker', 'gospel'].indexOf(a) >= 0 };
   }
   // NEW v1.2.0: contextual header title (home shows the wordmark)
   function titleFor(a, b, num) {
@@ -644,7 +672,7 @@
       case 'l': return lessonById[safeDecode(b)] ? 'Lesson ' + safeDecode(b) : '';
       case 'iam': return num ? 'I AM ' + num + ' of 7' : 'The Seven I AMs';
       case 'beat': return num ? 'Beatitude ' + num : 'Heart-Check';
-      case 'rev': return 'Revelation'; case 'ask': return 'Ask Anything'; case 'respond': return 'Respond';
+      case 'rev': return 'Revelation'; case 'ask': return 'Ask Anything'; case 'respond': return 'Respond'; case 'gospel': return 'The Gospel';
       case 'me': return 'Settings'; case 'today': return 'Verse of the Day'; case 'memorize': return 'Memorize'; case 'seeker': return 'Start Here';
       default: return '';
     }

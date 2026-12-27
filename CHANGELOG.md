@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+- New: the Gospel is the first card on the home screen: "Saved by grace, through faith, in Jesus alone" with a short explanation.
+- New: Gospel page (`#/gospel`): the good news in five steps (Ephesians 2:8-9, Romans 5:8, 1 Corinthians 15:3-4, John 14:6, Acts 4:12), why knowing, loving and following Jesus grows faith in Jesus alone, and a simple prayer.
+
 ## 1.2.0
 - UI/UX overhaul: "illuminated manuscript" design language: warm vellum (and a candle-gold night mode), gold-leaf accents, one pigment per module, grain texture, floating blurred tab bar.
 - Typography: Fraunces (scripture and headings), Figtree (UI), Gentium Plus (Greek), bundled in `fonts/` (SIL OFL, licences included) and precached for offline use; no external requests, CSP unchanged.

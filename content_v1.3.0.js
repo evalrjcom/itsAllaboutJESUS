@@ -1,9 +1,33 @@
-/* itsAllaboutJESUS - content_v1.2.0.js
- * All teaching content (data only, no logic). VERSION must match app_v1.2.0.js,
- * styles_v1.2.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
+/* itsAllaboutJESUS - content_v1.3.0.js
+ * All teaching content (data only, no logic). VERSION must match app_v1.3.0.js,
+ * styles_v1.3.0.css, sw.js, manifest.webmanifest, README.md and CHANGELOG.md.
  * Scripture quotations are from the King James Version (public domain).
  * Verses with a "t" field show text; others link out to the passage.
  */
+  // NEW v1.3.0: the Gospel in brief + why knowing, loving and following Jesus leads to faith in Jesus alone
+  var gospel = {
+    headline: 'Saved by grace, through faith, in Jesus alone',
+    short: 'We cannot earn heaven. Jesus lived the perfect life we could not, died in our place, and rose again. Salvation is God\u2019s free gift, received by trusting Jesus alone, not our good works.',
+    verse: { ref: 'Ephesians 2:8\u20139', t: 'For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast.' },
+    steps: [
+      ['God is holy and we have sinned', 'God\u2019s Law shows His perfect standard. Every one of us has fallen short, so we are guilty and cannot fix it ourselves (Romans 3:23; 6:23).'],
+      ['God loved us and sent Jesus', 'Jesus, God the Son, lived without sin and died on the cross in our place, taking the punishment we deserved (Romans 5:8).'],
+      ['Jesus rose from the dead', 'His resurrection proves His claims and defeats death. The good news is that He is alive (1 Corinthians 15:3\u20134).'],
+      ['It is a gift, received by faith', 'Grace means undeserved favour. We are saved by trusting Jesus, not by being good enough, religious enough, or doing enough (Ephesians 2:8\u20139).'],
+      ['Jesus alone, nothing added', 'Jesus said He is the only way to the Father. Faith adds nothing to His work; good works are the fruit of salvation, never its price (John 14:6; Acts 4:12).']
+    ],
+    why: {
+      title: 'Why know, love and follow Jesus?',
+      intro: 'Faith in Jesus alone is not a bare idea. It grows as you get to know Him, love Him, and follow Him. Each step helps you see why He alone can save.',
+      cards: [
+        { h: 'Know Him', p: 'Faith needs an object. Trusting Jesus starts with knowing who He is: the eternal Son of God who claimed to be the only way. The more you see His identity and what He did, the clearer it is why nobody and nothing else can save you.', v: { ref: 'John 17:3', t: 'And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent.' } },
+        { h: 'Love Him', p: 'Knowing about Jesus becomes trust when you see how much He loves you. We do not love Him to earn salvation. We love Him because He first loved us. Love is the proof that faith is alive, and it turns trust from duty into joy.', v: { ref: '1 John 4:19', t: 'We love him, because he first loved us.' } },
+        { h: 'Follow Him', p: 'Following Jesus is how saving faith lives. We obey because we are saved, not to get saved. Walking with Him daily teaches you to rely on His grace, not your own performance, which is what \u201cJesus alone\u201d means in real life.', v: { ref: 'John 14:15', t: 'If ye love me, keep my commandments.' } }
+      ],
+      close: 'Know Him and you will trust Him. Love Him and you will stay with Him. Follow Him and you will show that your faith is real. All of it rests on Jesus alone, never on you.'
+    },
+    pray: 'Lord Jesus, I know I cannot save myself. I trust You alone: Your death for my sins and Your resurrection. Thank You for the gift of grace. Help me to know You, love You and follow You. Amen.'
+  };
 window.CONTENT = (function () {
   'use strict';
   var V = function (ref, t) { return t ? { ref: ref, t: t } : { ref: ref }; };
@@ -453,6 +477,6 @@ window.CONTENT = (function () {
     ]
   };
 
-  return { version: '1.2.0', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
-           revelation: revelation, cats: cats, qa: qa, respond: respond };
+  return { version: '1.3.0', seeker: seeker, modules: modules, iams: iams, beatitudes: beatitudes,
+           revelation: revelation, cats: cats, qa: qa, respond: respond, gospel: gospel };
 })();
