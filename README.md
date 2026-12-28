@@ -1,6 +1,9 @@
-# itsAllaboutJESUS (v1.2.0)
+# itsAllaboutJESUS (v1.3.0)
 
 A mobile-first, installable, offline-capable web app: a six-module journey from God's Law to the New Creation.
+
+## ▶ Open the app: https://evalrjcom.github.io/itsAllaboutJESUS/
+Nothing to download. On a phone, open the link, then "Add to Home Screen".
 
 **No build step, no dependencies, no tracking.** Pure HTML/CSS/JS served as static files (GitHub Pages ready).
 
@@ -26,16 +29,16 @@ All progress and notes stay on the device (`localStorage`). Scripture: King Jame
 ```
 python3 -m http.server 8080      # then open http://localhost:8080
 ```
-GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
+Live on GitHub Pages: <https://evalrjcom.github.io/itsAllaboutJESUS/> (deploys from `main` / root; Settings → Pages).
 Install on a phone: open the site, then "Add to Home Screen".
 
 ## Files
 | File | Purpose |
 |---|---|
 | `index.html` | Shell, CSP, nav |
-| `content_v1.2.0.js` | All teaching content (data only) |
-| `app_v1.2.0.js` | Router, views, state |
-| `styles_v1.2.0.css` | Mobile-first styles, light/dark |
+| `content_v1.3.0.js` | All teaching content (data only) |
+| `app_v1.3.0.js` | Router, views, state |
+| `styles_v1.3.0.css` | Mobile-first styles, light/dark |
 | `sw.js` | Offline cache (cache name carries the version) |
 | `manifest.webmanifest`, `icons/`, `fonts/` | PWA install, bundled OFL fonts |
 | `tools/check.js` | Release gate (`node tools/check.js`) |
